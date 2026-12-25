@@ -1,0 +1,1643 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ba Khung Hấp Năng</title>
+<style>
+  :root {
+    --bg-deep: #050507;
+    --bg-panel: #0d0b0a;
+    --bg-panel-2: #15110e;
+    --border-copper: rgba(217, 130, 54, 0.34);
+    --border-copper-strong: rgba(242, 168, 75, 0.65);
+    --text-main: #f6ebd9;
+    --text-sub: #cab598;
+    --text-dim: #9c8669;
+    --gold: #ffd479;
+    --copper: #e59041;
+    --amber: #f2a84b;
+    --seg-1: rgba(214, 128, 58, 0.85);
+    --seg-2: rgba(244, 173, 78, 0.88);
+    --seg-3: rgba(255, 224, 146, 0.90);
+    --danger: #e06b5c;
+    --ok: #7dcf95;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    background-image:
+      radial-gradient(ellipse 65% 40% at 50% 0%, rgba(217, 130, 54, 0.08), transparent 70%),
+      radial-gradient(ellipse 50% 35% at 85% 55%, rgba(255, 212, 121, 0.05), transparent 70%);
+  }
+
+  /* Header */
+  .topbar {
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 20px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    color: var(--gold);
+    text-shadow: 0 0 18px rgba(242, 168, 75, 0.25);
+    cursor: default;
+    user-select: none;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    appearance: none;
+    background: var(--bg-panel-2);
+    color: var(--text-main);
+    border: 1px solid var(--border-copper);
+    border-radius: 8px;
+    padding: 7px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color 0.2s, background-color 0.2s, transform 0.12s, box-shadow 0.2s;
+    font-family: inherit;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--border-copper-strong);
+    background: #201812;
+    box-shadow: 0 0 12px rgba(242, 168, 75, 0.18);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  .btn:disabled {
+    opacity: 0.48;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: linear-gradient(180deg, #b86624 0%, #8a4414 100%);
+    border-color: rgba(255, 212, 121, 0.65);
+    color: #fff6e6;
+    box-shadow: 0 0 14px rgba(242, 168, 75, 0.28);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(180deg, #cc742c 0%, #9b4f18 100%);
+    box-shadow: 0 0 18px rgba(255, 212, 121, 0.4);
+  }
+
+  .btn-danger {
+    border-color: rgba(224, 107, 92, 0.45);
+    color: #f7c4bd;
+  }
+
+  .btn-danger:hover:not(:disabled) {
+    border-color: rgba(224, 107, 92, 0.85);
+    background: rgba(224, 107, 92, 0.14);
+  }
+
+  /* Main Arena */
+  .main-wrap {
+    flex: 1;
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 8px 20px 18px;
+    position: relative;
+  }
+
+  .arena {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Minimal inline status strip below the 3 frames (no right-side box) */
+  .status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px 20px;
+    padding: 6px 12px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--text-sub);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .status-strip .hl {
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .status-strip.flash .hl {
+    text-shadow: 0 0 14px rgba(255, 212, 121, 0.85);
+  }
+
+  /* Frames Grid (Desktop: 3 horizontal) */
+  .frames-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+    position: relative;
+    z-index: 2;
+  }
+
+  .frame-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .frame-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 768 / 1376;
+    background: #000000;
+    border-radius: 10px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .frame-stage[data-idx="1"] {
+    aspect-ratio: 768 / 1377;
+  }
+
+  .frame-stage[data-idx="2"] {
+    aspect-ratio: 756 / 1344;
+  }
+
+  .frame-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    user-select: none;
+    pointer-events: none;
+    /* Active frames: zero filter/color change so outer pixels stay 100% identical to original */
+  }
+
+  .frame-card.locked .frame-img {
+    filter: brightness(0.32) saturate(0.45);
+  }
+
+  .frame-core-canvas {
+    position: absolute;
+    pointer-events: none;
+    mix-blend-mode: screen;
+    z-index: 3;
+  }
+
+  .frame-card.locked .frame-core-canvas {
+    opacity: 0;
+  }
+
+  /* Awakening Overlay (only visible when frame is locked) */
+  .lock-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 18px;
+    text-align: center;
+    background: radial-gradient(circle at 50% 50%, rgba(5, 5, 7, 0.55), rgba(5, 5, 7, 0.2));
+  }
+
+  .frame-card:not(.locked) .lock-overlay {
+    display: none;
+  }
+
+  .lock-hint {
+    font-size: 13px;
+    color: var(--text-sub);
+    background: rgba(13, 11, 10, 0.85);
+    border: 1px solid rgba(217, 130, 54, 0.25);
+    padding: 5px 10px;
+    border-radius: 999px;
+  }
+
+  .awake-btn {
+    padding: 10px 16px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  .awake-need {
+    font-size: 13px;
+    color: var(--text-dim);
+    background: rgba(5, 5, 7, 0.82);
+    padding: 3px 9px;
+    border-radius: 6px;
+  }
+
+  /* Frame Meta below each frame */
+  .frame-meta {
+    width: 100%;
+    background: var(--bg-panel);
+    border: 1px solid rgba(217, 130, 54, 0.22);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .frame-name {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+
+  .frame-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .frame-status {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ok);
+  }
+
+  .frame-card.locked .frame-status {
+    color: var(--text-dim);
+  }
+
+  .frame-rate {
+    font-size: 13px;
+    color: var(--text-sub);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Energy Column (Desktop: Vertical on right) */
+  .energy-column-panel {
+    position: relative;
+    z-index: 4;
+    background: linear-gradient(180deg, #120e0b 0%, #0b0908 100%);
+    border: 1px solid var(--border-copper);
+    border-radius: 14px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    box-shadow: inset 0 0 28px rgba(217, 130, 54, 0.06);
+  }
+
+  .crystal-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(255, 212, 121, 0.06);
+    border: 1px solid rgba(255, 212, 121, 0.26);
+    border-radius: 10px;
+    padding: 10px 12px;
+    transition: box-shadow 0.35s, border-color 0.35s, transform 0.25s;
+  }
+
+  .crystal-box.flash {
+    border-color: rgba(255, 224, 146, 0.95);
+    box-shadow: 0 0 24px rgba(255, 212, 121, 0.55);
+    transform: scale(1.03);
+  }
+
+  .crystal-label-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .crystal-svg {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+
+  .crystal-label {
+    font-size: 13px;
+    color: var(--text-sub);
+    line-height: 1.25;
+  }
+
+  .crystal-count {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Vertical Tube */
+  .tube-shell {
+    flex: 1;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .tube-track {
+    position: relative;
+    width: 68px;
+    flex: 1;
+    min-height: 220px;
+    background: #060505;
+    border: 1px solid rgba(217, 130, 54, 0.45);
+    border-radius: 34px;
+    overflow: hidden;
+    box-shadow:
+      inset 0 0 18px rgba(0, 0, 0, 0.9),
+      0 0 18px rgba(217, 130, 54, 0.12);
+    display: flex;
+    flex-direction: column-reverse;
+    transition: box-shadow 0.35s, border-color 0.35s;
+  }
+
+  .tube-track.surge {
+    border-color: rgba(255, 224, 146, 0.95);
+    box-shadow:
+      inset 0 0 20px rgba(255, 212, 121, 0.35),
+      0 0 32px rgba(255, 212, 121, 0.5);
+  }
+
+  .tube-seg {
+    width: 100%;
+    height: 0%;
+    transition: height 0.45s ease, width 0.45s ease;
+    position: relative;
+  }
+
+  .tube-seg-0 {
+    background: linear-gradient(90deg, rgba(196, 108, 42, 0.9), rgba(226, 145, 70, 0.95), rgba(196, 108, 42, 0.9));
+  }
+
+  .tube-seg-1 {
+    background: linear-gradient(90deg, rgba(224, 144, 52, 0.9), rgba(250, 186, 86, 0.95), rgba(224, 144, 52, 0.9));
+    border-top: 1px solid rgba(255, 240, 200, 0.22);
+  }
+
+  .tube-seg-2 {
+    background: linear-gradient(90deg, rgba(238, 194, 104, 0.9), rgba(255, 232, 166, 0.96), rgba(238, 194, 104, 0.9));
+    border-top: 1px solid rgba(255, 250, 225, 0.28);
+  }
+
+  .tube-gloss {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 28%, transparent 55%, rgba(0, 0, 0, 0.25) 100%);
+  }
+
+  .tube-ticks {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: repeating-linear-gradient(
+      to top,
+      transparent 0%,
+      transparent calc(20% - 1px),
+      rgba(255, 224, 160, 0.14) calc(20% - 1px),
+      rgba(255, 224, 160, 0.14) 20%
+    );
+  }
+
+  .energy-stats {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .energy-readout {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .energy-cycle {
+    font-size: 13px;
+    color: var(--text-sub);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .segment-legend {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(217, 130, 54, 0.18);
+  }
+
+  .legend-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text-sub);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .legend-left {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .legend-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  /* Footer */
+  .footer {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 10px 20px 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  /* Flying Crystal Particle (DOM overlay for crisp SVG flight) */
+  .flying-crystal {
+    position: fixed;
+    z-index: 60;
+    pointer-events: none;
+    width: 28px;
+    height: 28px;
+    filter: drop-shadow(0 0 12px rgba(255, 212, 121, 0.9));
+    will-change: transform, opacity;
+  }
+
+  .crystal-burst {
+    position: fixed;
+    z-index: 59;
+    pointer-events: none;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 236, 175, 0.95) 0%, rgba(242, 168, 75, 0.5) 45%, transparent 72%);
+    transform: translate(-50%, -50%) scale(0.2);
+    animation: burstAnim 0.75s ease-out forwards;
+  }
+
+  @keyframes burstAnim {
+    0% { opacity: 1; transform: translate(-50%, -50%) scale(0.25); }
+    45% { opacity: 0.95; transform: translate(-50%, -50%) scale(1.2); }
+    100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(3, 3, 5, 0.8);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    width: 100%;
+    max-width: 460px;
+    background: #120e0b;
+    border: 1px solid var(--border-copper-strong);
+    border-radius: 14px;
+    padding: 20px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.75), 0 0 30px rgba(217, 130, 54, 0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .modal-body {
+    font-size: 14px;
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .offline-summary-box {
+    background: rgba(255, 212, 121, 0.05);
+    border: 1px solid rgba(217, 130, 54, 0.25);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .offline-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 14px;
+  }
+
+  .offline-row.total {
+    border-top: 1px solid rgba(217, 130, 54, 0.24);
+    padding-top: 7px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .offline-note {
+    font-size: 13px;
+    color: #f3c485;
+    background: rgba(229, 144, 65, 0.12);
+    border: 1px solid rgba(229, 144, 65, 0.35);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+
+  .backup-textarea {
+    width: 100%;
+    min-height: 92px;
+    background: #070606;
+    color: var(--text-main);
+    border: 1px solid var(--border-copper);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 13px;
+    resize: vertical;
+    word-break: break-all;
+  }
+
+  .backup-msg {
+    font-size: 13px;
+    min-height: 20px;
+  }
+
+  .backup-msg.ok { color: var(--ok); }
+  .backup-msg.err { color: var(--danger); }
+
+  /* Hidden Debug Panel */
+  .debug-panel {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 90;
+    width: min(330px, calc(100vw - 32px));
+    background: rgba(18, 13, 10, 0.96);
+    border: 1px solid var(--border-copper-strong);
+    border-radius: 12px;
+    padding: 12px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.75);
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .debug-panel.open {
+    display: flex;
+  }
+
+  .debug-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--gold);
+  }
+
+  .debug-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .debug-info {
+    font-size: 13px;
+    color: var(--text-sub);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Responsive Mobile (<= 900px) */
+  @media (max-width: 900px) {
+    .topbar {
+      padding: 12px 14px 8px;
+    }
+
+    .title {
+      font-size: 19px;
+    }
+
+    .main-wrap {
+      padding: 0 0 16px;
+    }
+
+    .arena {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Sticky Horizontal Energy Bar on Top */
+    .energy-column-panel {
+      order: -1;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-radius: 0 0 14px 14px;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      padding: 10px 14px 12px;
+      gap: 8px;
+      background: rgba(14, 11, 9, 0.96);
+      backdrop-filter: blur(8px);
+    }
+
+    .crystal-box {
+      padding: 7px 10px;
+    }
+
+    .crystal-count {
+      font-size: 19px;
+    }
+
+    .tube-shell {
+      min-height: 0;
+      width: 100%;
+      flex: none;
+    }
+
+    .tube-track {
+      width: 100%;
+      height: 24px;
+      min-height: 24px;
+      flex: none;
+      border-radius: 12px;
+      flex-direction: row;
+    }
+
+    .tube-seg {
+      height: 100% !important;
+      width: 0%;
+    }
+
+    .tube-seg-0 {
+      background: linear-gradient(180deg, rgba(226, 145, 70, 0.95), rgba(196, 108, 42, 0.92));
+    }
+
+    .tube-seg-1 {
+      background: linear-gradient(180deg, rgba(250, 186, 86, 0.95), rgba(224, 144, 52, 0.92));
+      border-top: none;
+      border-left: 1px solid rgba(255, 240, 200, 0.25);
+    }
+
+    .tube-seg-2 {
+      background: linear-gradient(180deg, rgba(255, 232, 166, 0.96), rgba(238, 194, 104, 0.92));
+      border-top: none;
+      border-left: 1px solid rgba(255, 250, 225, 0.28);
+    }
+
+    .tube-gloss {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, transparent 50%, rgba(0, 0, 0, 0.24) 100%);
+    }
+
+    .tube-ticks {
+      background-image: repeating-linear-gradient(
+        to right,
+        transparent 0%,
+        transparent calc(20% - 1px),
+        rgba(255, 224, 160, 0.16) calc(20% - 1px),
+        rgba(255, 224, 160, 0.16) 20%
+      );
+    }
+
+    .energy-stats {
+      text-align: left;
+      gap: 3px;
+    }
+
+    .energy-readout {
+      font-size: 15px;
+    }
+
+    .segment-legend {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding-top: 6px;
+    }
+
+    .legend-row {
+      font-size: 13px;
+    }
+
+    /* Horizontal Scroll-Snap Frames Row */
+    .frames-row {
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      gap: 14px;
+      padding: 6px 24px 12px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(217, 130, 54, 0.45) transparent;
+    }
+
+    .frame-card {
+      flex: 0 0 min(82vw, 310px);
+      scroll-snap-align: center;
+    }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1 id="gameTitle" class="title">Ba Khung Hấp Năng</h1>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <div id="arena" class="arena">
+      <section id="framesRow" class="frames-row" aria-label="Ba khung hấp thụ năng lượng">
+        <!-- Frame 1 -->
+        <article class="frame-card" data-frame="0">
+          <div class="frame-stage" data-idx="0">
+            <img class="frame-img" data-file="khung%201.jpg" src="khung/khung%201.jpg" alt="Khung Mạch Đồng" draggable="false">
+            <canvas class="frame-core-canvas" data-core="0" aria-hidden="true"></canvas>
+          </div>
+          <div class="frame-meta">
+            <div class="frame-name">
+              <span class="frame-dot" style="background: var(--seg-1);"></span>
+              <span>Khung Mạch Đồng</span>
+            </div>
+            <div class="frame-status" data-status="0">Đang hấp thụ</div>
+            <div class="frame-rate" data-rate="0">+0,01% / 10 giây</div>
+          </div>
+        </article>
+
+        <!-- Frame 2 -->
+        <article class="frame-card" data-frame="1">
+          <div class="frame-stage" data-idx="1">
+            <img class="frame-img" data-file="khung%202.jpg" src="khung/khung%202.jpg" alt="Khung Mạch Sáng" draggable="false">
+            <canvas class="frame-core-canvas" data-core="1" aria-hidden="true"></canvas>
+          </div>
+          <div class="frame-meta">
+            <div class="frame-name">
+              <span class="frame-dot" style="background: var(--seg-2);"></span>
+              <span>Khung Mạch Sáng</span>
+            </div>
+            <div class="frame-status" data-status="1">Đang hấp thụ</div>
+            <div class="frame-rate" data-rate="1">+0,01% / 10 giây</div>
+          </div>
+        </article>
+
+        <!-- Frame 3 -->
+        <article class="frame-card" data-frame="2">
+          <div class="frame-stage" data-idx="2">
+            <img class="frame-img" data-file="khung%203.jpg" src="khung/khung%203.jpg" alt="Khung Tinh Vân" draggable="false">
+            <canvas class="frame-core-canvas" data-core="2" aria-hidden="true"></canvas>
+          </div>
+          <div class="frame-meta">
+            <div class="frame-name">
+              <span class="frame-dot" style="background: var(--seg-3);"></span>
+              <span>Khung Tinh Vân</span>
+            </div>
+            <div class="frame-status" data-status="2">Đang hấp thụ</div>
+            <div class="frame-rate" data-rate="2">+0,01% / 10 giây</div>
+          </div>
+        </article>
+      </section>
+
+      <div id="statusStrip" class="status-strip" aria-live="polite">
+        <span id="energyCycle">Mỗi chu kỳ 10 giây · 3 khung góp +0,03% · lần kế tiếp sau 10 giây</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">Tắt game bao lâu, ba khung vẫn hấp thụ.</footer>
+
+  <!-- Modal: Offline Summary ("Trong lúc vắng mặt") -->
+  <div id="modalOffline" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="offlineTitle">
+    <div class="modal">
+      <div id="offlineTitle" class="modal-title">Trong lúc vắng mặt</div>
+      <div class="modal-body">
+        <div id="offlineDuration">Bạn đã vắng mặt ...</div>
+        <div id="offlineBreakdown" class="offline-summary-box"></div>
+        <div id="offlineLongNote" class="offline-note" style="display:none;"></div>
+      </div>
+      <div class="modal-actions">
+        <button id="btnCloseOffline" class="btn btn-primary" type="button">Tiếp tục</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Debug Panel (5 quick clicks on title) -->
+  <section id="debugPanel" class="debug-panel" aria-label="Bảng debug ẩn">
+    <div class="debug-header">
+      <span>Bảng Debug</span>
+      <button id="btnCloseDebug" class="btn" type="button" style="padding: 3px 9px;">Đóng</button>
+    </div>
+    <div id="debugInfo" class="debug-info"></div>
+    <div class="debug-grid">
+      <button id="dbgOff10h" class="btn" type="button">Offline +10h</button>
+      <button id="dbgOff3d" class="btn" type="button">Offline +3 ngày</button>
+      <button id="dbgFill99" class="btn" type="button">Cột 99%</button>
+    </div>
+  </section>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     CONSTANTS & FRAME CONFIGURATION
+  ========================================================= */
+  const STORAGE_KEY = 'ba_khung_hap_nang_save';
+  const SAVE_VERSION = 1;
+  const CAPACITY = 10000;          // 10.000 NL = 100%
+  const TICK_MS = 10000;           // 10 giây cố định
+  const OFFLINE_MODAL_MIN_MS = 60000; // >= 1 phút mới hiện hộp vắng mặt
+  const THIRTY_DAYS_MS = 30 * 24 * 3600 * 1000;
+
+  const FRAMES = [
+    {
+      idx: 0,
+      name: 'Khung Mạch Đồng',
+      cost: 0,
+      // Safe interior cavity box (percent of stage) & ellipse mask:
+      // Keeps strictly inside inner black cavity, clear of circuit, crest & bottom crystal
+      box: { left: 23, top: 34, width: 55, height: 37 },
+      colorCore: [255, 224, 145],
+      colorGlow: [224, 130, 48],
+      streamColor: 'rgba(229, 144, 65, 0.92)'
+    },
+    {
+      idx: 1,
+      name: 'Khung Mạch Sáng',
+      cost: 1,
+      box: { left: 24, top: 35, width: 54, height: 36 },
+      colorCore: [255, 236, 165],
+      colorGlow: [248, 168, 58],
+      streamColor: 'rgba(248, 180, 78, 0.95)'
+    },
+    {
+      idx: 2,
+      name: 'Khung Tinh Vân',
+      cost: 3,
+      // Centered strictly between top/bottom glowing orbs, preserving original stardust via screen blend
+      box: { left: 22, top: 29, width: 56, height: 42 },
+      colorCore: [255, 245, 200],
+      colorGlow: [246, 194, 96],
+      streamColor: 'rgba(255, 224, 146, 0.95)'
+    }
+  ];
+
+  /* =========================================================
+     NUMBER & TIME FORMATTING (Vietnamese locale style)
+  ========================================================= */
+  function fmtInt(n) {
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  }
+
+  function fmtPctFromEnergy(nl) {
+    const pct = (nl / CAPACITY) * 100;
+    return pct.toFixed(2).replace('.', ',') + '%';
+  }
+
+  function fmtDuration(ms) {
+    const totalMin = Math.max(1, Math.floor(ms / 60000));
+    const days = Math.floor(totalMin / (60 * 24));
+    const hours = Math.floor((totalMin % (60 * 24)) / 60);
+    const mins = totalMin % 60;
+    const parts = [];
+    if (days > 0) parts.push(`${days} ngày`);
+    if (hours > 0) parts.push(`${hours} giờ`);
+    if (mins > 0 || parts.length === 0) parts.push(`${mins} phút`);
+    return parts.join(' ');
+  }
+
+  /* =========================================================
+     STATE MANAGEMENT & STORAGE
+  ========================================================= */
+  function createDefaultState(now = Date.now()) {
+    return {
+      version: SAVE_VERSION,
+      energy: 0,
+      energyByFrame: [0, 0, 0],
+      crystals: 0,
+      awakened: [true, true, true],
+      lastTickTs: now,
+      lastSeenTs: now
+    };
+  }
+
+  function sanitizeAndMigrate(raw, now = Date.now()) {
+    if (!raw || typeof raw !== 'object') return null;
+
+    const version = Number.isInteger(raw.version) ? raw.version : 1;
+    if (version < 1 || version > SAVE_VERSION) return null;
+
+    const awakened = [true, true, true];
+
+    const crystals = raw.crystals;
+    if (!Number.isInteger(crystals) || crystals < 0 || !Number.isFinite(crystals)) return null;
+
+    const energy = raw.energy;
+    if (!Number.isInteger(energy) || energy < 0 || energy >= CAPACITY) return null;
+
+    if (!Array.isArray(raw.energyByFrame) || raw.energyByFrame.length !== 3) return null;
+    const ebf = raw.energyByFrame.map(v => Number(v));
+    if (ebf.some(v => !Number.isInteger(v) || v < 0)) return null;
+    if (ebf[0] + ebf[1] + ebf[2] !== energy) return null;
+
+    const lastTickTs = Number(raw.lastTickTs);
+    const lastSeenTs = Number(raw.lastSeenTs);
+    if (!Number.isFinite(lastTickTs) || lastTickTs <= 0) return null;
+    if (!Number.isFinite(lastSeenTs) || lastSeenTs <= 0) return null;
+
+    return {
+      version: SAVE_VERSION,
+      energy,
+      energyByFrame: [ebf[0], ebf[1], ebf[2]],
+      crystals,
+      awakened,
+      lastTickTs: Math.floor(lastTickTs),
+      lastSeenTs: Math.floor(lastSeenTs)
+    };
+  }
+
+  function loadState() {
+    const now = Date.now();
+    try {
+      const text = localStorage.getItem(STORAGE_KEY);
+      if (!text) return createDefaultState(now);
+      const parsed = JSON.parse(text);
+      const valid = sanitizeAndMigrate(parsed, now);
+      return valid || createDefaultState(now);
+    } catch {
+      return createDefaultState(now);
+    }
+  }
+
+  let state = loadState();
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota / private mode errors gracefully
+    }
+  }
+
+  /* =========================================================
+     EXACT ENERGY & CRYSTALLIZATION MATH
+  ========================================================= */
+  function redistributeProportionally(parts, newTotal) {
+    if (newTotal <= 0) return [0, 0, 0];
+    const sum = parts[0] + parts[1] + parts[2];
+    if (sum <= 0) return [newTotal, 0, 0];
+
+    const exact = parts.map(p => (p * newTotal) / sum);
+    const floored = exact.map(v => Math.floor(v));
+    let rem = newTotal - (floored[0] + floored[1] + floored[2]);
+
+    const order = [0, 1, 2].sort((a, b) => (exact[b] - floored[b]) - (exact[a] - floored[a]));
+    for (let k = 0; k < rem; k++) {
+      floored[order[k % 3]] += 1;
+    }
+    return floored;
+  }
+
+  function applyTicks(ticks) {
+    if (!Number.isInteger(ticks) || ticks <= 0) {
+      return { gainedTotal: 0, gainedByFrame: [0, 0, 0], crystallized: 0 };
+    }
+
+    const gainedByFrame = [0, 0, 0];
+    const nextParts = [state.energyByFrame[0], state.energyByFrame[1], state.energyByFrame[2]];
+
+    for (let i = 0; i < 3; i++) {
+      if (state.awakened[i]) {
+        gainedByFrame[i] = ticks;
+        nextParts[i] += ticks;
+      }
+    }
+
+    const gainedTotal = gainedByFrame[0] + gainedByFrame[1] + gainedByFrame[2];
+    const totalEnergy = nextParts[0] + nextParts[1] + nextParts[2];
+
+    let crystallized = 0;
+    if (totalEnergy >= CAPACITY) {
+      crystallized = Math.floor(totalEnergy / CAPACITY);
+      const remainder = totalEnergy % CAPACITY;
+      state.crystals += crystallized;
+      state.energy = remainder;
+      state.energyByFrame = redistributeProportionally(nextParts, remainder);
+    } else {
+      state.energy = totalEnergy;
+      state.energyByFrame = nextParts;
+    }
+
+    return { gainedTotal, gainedByFrame, crystallized };
+  }
+
+  function getAwakenedCount() {
+    return (state.awakened[0] ? 1 : 0) + (state.awakened[1] ? 1 : 0) + (state.awakened[2] ? 1 : 0);
+  }
+
+  /* =========================================================
+     OFFLINE & REAL-TIME TICK CATCHUP
+  ========================================================= */
+  let pulseIntensity = [0, 0, 0];
+  let streamSurgeTimer = 0;
+
+  function processTimeAdvance({ allowOfflineModal = false, now = Date.now() } = {}) {
+    // Anti clock-rollback protection: never subtract energy
+    if (now < state.lastTickTs || now < state.lastSeenTs) {
+      state.lastTickTs = now;
+      state.lastSeenTs = now;
+      saveState();
+      updateUI(now);
+      return { ticks: 0, gainedTotal: 0, gainedByFrame: [0, 0, 0], crystallized: 0, awayMs: 0 };
+    }
+
+    const awayMs = now - state.lastSeenTs;
+    const ticks = Math.floor((now - state.lastTickTs) / TICK_MS);
+
+    let result = { gainedTotal: 0, gainedByFrame: [0, 0, 0], crystallized: 0 };
+    if (ticks > 0) {
+      result = applyTicks(ticks);
+      // Preserve exact 10s phase without losing fractional seconds
+      state.lastTickTs += ticks * TICK_MS;
+      state.lastSeenTs = now;
+      saveState();
+
+      // Trigger visual pulses
+      for (let i = 0; i < 3; i++) {
+        if (state.awakened[i]) pulseIntensity[i] = 1.0;
+      }
+      if (ticks > 1) {
+        triggerStatusFlash();
+      }
+      if (result.crystallized > 0) {
+        triggerCrystallizationEffect(Math.min(result.crystallized, 3));
+      }
+    } else if (allowOfflineModal) {
+      state.lastSeenTs = now;
+      saveState();
+    }
+
+    updateUI(now);
+
+    if (allowOfflineModal && awayMs >= OFFLINE_MODAL_MIN_MS && result.gainedTotal > 0) {
+      triggerStatusFlash();
+      showOfflineModal({
+        awayMs,
+        gainedTotal: result.gainedTotal,
+        gainedByFrame: result.gainedByFrame,
+        crystallized: result.crystallized,
+        over30Days: awayMs > THIRTY_DAYS_MS
+      });
+    }
+
+    return { ticks, awayMs, ...result };
+  }
+
+  /* =========================================================
+     BACKUP CODE (UTF-8 Base64 + FNV-1a 32-bit Checksum)
+  ========================================================= */
+  function fnv1aHex(str) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return (h >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function toBase64Utf8(str) {
+    const bytes = new TextEncoder().encode(str);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function fromBase64Utf8(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function exportBackupCode() {
+    const json = JSON.stringify(state);
+    const b64 = toBase64Utf8(json);
+    const sum = fnv1aHex(b64);
+    return `BKHN1.${b64}.${sum}`;
+  }
+
+  function parseBackupCode(code) {
+    const trimmed = String(code || '').trim();
+    const parts = trimmed.split('.');
+    if (parts.length !== 3 || parts[0] !== 'BKHN1') {
+      return { ok: false, error: 'Định dạng mã sao lưu không hợp lệ (phải bắt đầu bằng BKHN1.).' };
+    }
+    const [, b64, sum] = parts;
+    if (!/^[0-9a-f]{8}$/i.test(sum) || fnv1aHex(b64) !== sum.toLowerCase()) {
+      return { ok: false, error: 'Mã kiểm tra (checksum) không khớp — mã đã bị thiếu hoặc sai ký tự.' };
+    }
+    try {
+      const json = fromBase64Utf8(b64);
+      const parsed = JSON.parse(json);
+      const valid = sanitizeAndMigrate(parsed, Date.now());
+      if (!valid) {
+        return { ok: false, error: 'Dữ liệu bên trong mã sao lưu không hợp lệ.' };
+      }
+      return { ok: true, state: valid };
+    } catch {
+      return { ok: false, error: 'Không thể giải mã chuỗi base64.' };
+    }
+  }
+
+  /* =========================================================
+     DOM REFERENCES & IMAGE FALLBACK
+  ========================================================= */
+  const elFrames = [0, 1, 2].map(i => document.querySelector(`.frame-card[data-frame="${i}"]`));
+  const elStages = [0, 1, 2].map(i => document.querySelector(`.frame-stage[data-idx="${i}"]`));
+  const elStatuses = [0, 1, 2].map(i => document.querySelector(`[data-status="${i}"]`));
+  const elRates = [0, 1, 2].map(i => document.querySelector(`[data-rate="${i}"]`));
+
+  const elStatusStrip = document.getElementById('statusStrip');
+  const elCycle = document.getElementById('energyCycle');
+
+  // Image path fallback: ./khung/ -> ./ -> ../khung/ (works in zip, Netlify, game folder, or flat folder)
+  document.querySelectorAll('.frame-img').forEach(img => {
+    const file = img.dataset.file;
+    const fallbacks = [`${file}`, `../khung/${file}`];
+    let step = 0;
+    img.addEventListener('error', () => {
+      if (step < fallbacks.length) {
+        img.src = fallbacks[step++];
+      }
+    });
+  });
+
+  // Position each core canvas strictly inside its safe interior box
+  const coreCanvases = [0, 1, 2].map(i => {
+    const c = document.querySelector(`canvas[data-core="${i}"]`);
+    const b = FRAMES[i].box;
+    c.style.left = b.left + '%';
+    c.style.top = b.top + '%';
+    c.style.width = b.width + '%';
+    c.style.height = b.height + '%';
+    return c;
+  });
+
+  /* =========================================================
+     UI RENDERING
+  ========================================================= */
+  function isMobileLayout() {
+    return window.innerWidth <= 900;
+  }
+
+  function updateUI(now = Date.now()) {
+    const activeCount = getAwakenedCount();
+
+    // All 3 frames are always active and absorbing automatically
+    for (let i = 0; i < 3; i++) {
+      elFrames[i].classList.remove('locked');
+      elStatuses[i].textContent = 'Đang hấp thụ';
+      elRates[i].textContent = '+0,01% / 10 giây';
+    }
+
+    const elapsedInTick = Math.max(0, now - state.lastTickTs);
+    const remainSec = Math.max(1, Math.min(10, Math.ceil((TICK_MS - (elapsedInTick % TICK_MS)) / 1000)));
+    const ratePct = (activeCount * 0.01).toFixed(2).replace('.', ',');
+    elCycle.textContent = `Mỗi chu kỳ 10 giây · ${activeCount} khung góp +${ratePct}% · lần kế tiếp sau ${remainSec} giây`;
+
+    // Update debug info if open
+    if (debugPanel.classList.contains('open')) {
+      debugInfo.textContent = `NL: ${state.energy} [${state.energyByFrame.join(', ')}] | Khung: ${activeCount}/3`;
+    }
+  }
+
+  /* =========================================================
+     CRYSTALLIZATION & STATUS FLASH EFFECTS
+  ========================================================= */
+  let flashTimeout = null;
+  function triggerStatusFlash() {
+    elStatusStrip.classList.add('flash');
+    clearTimeout(flashTimeout);
+    flashTimeout = setTimeout(() => elStatusStrip.classList.remove('flash'), 700);
+  }
+
+  function triggerCrystallizationEffect(count = 1) {
+    const f0Rect = elStages[0].getBoundingClientRect();
+    const f0Visible = f0Rect.width > 0 && f0Rect.right > 30 && f0Rect.left < window.innerWidth - 30 && f0Rect.bottom > 40;
+    const stripRect = elStatusStrip.getBoundingClientRect();
+    const startX = f0Visible ? (f0Rect.left + f0Rect.width * 0.5) : (stripRect.left + stripRect.width * 0.5);
+    const startY = f0Visible ? (f0Rect.top + f0Rect.height * 0.805) : (stripRect.top + stripRect.height * 0.5);
+
+    for (let k = 0; k < count; k++) {
+      setTimeout(() => {
+        const burst = document.createElement('div');
+        burst.className = 'crystal-burst';
+        burst.style.left = startX + 'px';
+        burst.style.top = startY + 'px';
+        document.body.appendChild(burst);
+        setTimeout(() => burst.remove(), 800);
+        triggerStatusFlash();
+      }, k * 190);
+    }
+  }
+
+  /* =========================================================
+     CORE ENERGY CANVAS ANIMATION (STRICTLY CLIPPED INSIDE FRAME)
+  ========================================================= */
+  const coreEngines = [0, 1, 2].map(idx => {
+    const canvas = coreCanvases[idx];
+    const ctx = canvas.getContext('2d');
+    const particles = [];
+    const PARTICLE_COUNT = 26;
+
+    function spawnParticle(randomProgress = false) {
+      const angle = Math.random() * Math.PI * 2;
+      const startDist = 0.68 + Math.random() * 0.28;
+      return {
+        angle,
+        dist: randomProgress ? (0.1 + Math.random() * 0.82) : startDist,
+        speed: 0.18 + Math.random() * 0.24,
+        swirl: (Math.random() > 0.5 ? 1 : -1) * (0.4 + Math.random() * 0.55),
+        size: 1.1 + Math.random() * 1.9,
+        alpha: 0.45 + Math.random() * 0.55
+      };
+    }
+
+    for (let i = 0; i < PARTICLE_COUNT; i++) particles.push(spawnParticle(true));
+
+    return {
+      idx,
+      canvas,
+      ctx,
+      particles,
+      spawnParticle,
+      w: 0,
+      h: 0
+    };
+  });
+
+  function resizeCoreCanvases() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    coreEngines.forEach(eng => {
+      const rect = eng.canvas.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      if (eng.w !== w || eng.h !== h || eng.canvas.width !== Math.round(w * dpr)) {
+        eng.w = w;
+        eng.h = h;
+        eng.canvas.width = Math.round(w * dpr);
+        eng.canvas.height = Math.round(h * dpr);
+        eng.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+    });
+  }
+
+  function renderCore(eng, dt, timeSec) {
+    const { ctx, w, h, idx, particles } = eng;
+    if (w < 4 || h < 4) return;
+    ctx.clearRect(0, 0, w, h);
+    if (!state.awakened[idx]) return;
+
+    const cfg = FRAMES[idx];
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const rx = w * 0.48;
+    const ry = h * 0.48;
+    const baseR = Math.min(rx, ry);
+
+    // Decay tick pulse smoothly
+    if (pulseIntensity[idx] > 0) {
+      pulseIntensity[idx] = Math.max(0, pulseIntensity[idx] - dt * 1.35);
+    }
+    const pulse = pulseIntensity[idx];
+    const breath = Math.sin(timeSec * 2.1 + idx * 1.7) * 0.06;
+
+    ctx.save();
+    // Strict interior elliptical clip: zero pixels can ever escape the safe cavity
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.clip();
+
+    const [cr, cg, cb] = cfg.colorCore;
+    const [gr, gg, gb] = cfg.colorGlow;
+
+    // Outer ambient aura (fades cleanly to 0 before reaching ellipse boundary)
+    const auraR = baseR * (0.9 + breath * 0.4 + pulse * 0.08);
+    const aura = ctx.createRadialGradient(cx, cy, 0, cx, cy, auraR);
+    aura.addColorStop(0, `rgba(${cr}, ${cg}, ${cb}, ${0.42 + pulse * 0.25})`);
+    aura.addColorStop(0.38, `rgba(${gr}, ${gg}, ${gb}, ${0.26 + pulse * 0.2})`);
+    aura.addColorStop(0.75, `rgba(${gr}, ${gg}, ${gb}, ${0.06 + pulse * 0.06})`);
+    aura.addColorStop(1, `rgba(${gr}, ${gg}, ${gb}, 0)`);
+    ctx.fillStyle = aura;
+    ctx.fillRect(0, 0, w, h);
+
+    // Inward-drawn energy particles
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.dist -= p.speed * dt * (1 + pulse * 1.2);
+      p.angle += p.swirl * dt * (1.2 - p.dist * 0.5);
+      if (p.dist <= 0.06) {
+        particles[i] = eng.spawnParticle(false);
+        continue;
+      }
+      const px = cx + Math.cos(p.angle) * rx * p.dist * 0.92;
+      const py = cy + Math.sin(p.angle) * ry * p.dist * 0.92;
+      const fadeIn = Math.min(1, (0.96 - p.dist) * 4);
+      const fadeOut = Math.min(1, p.dist * 5);
+      const alpha = p.alpha * fadeIn * fadeOut * (0.78 + pulse * 0.22);
+
+      // Small light streak pointing toward core
+      const tailDist = Math.min(0.95, p.dist + 0.075);
+      const tx = cx + Math.cos(p.angle - p.swirl * 0.05) * rx * tailDist * 0.92;
+      const ty = cy + Math.sin(p.angle - p.swirl * 0.05) * ry * tailDist * 0.92;
+
+      ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha * 0.55})`;
+      ctx.lineWidth = p.size * 0.75;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+
+      ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${alpha})`;
+      ctx.beginPath();
+      ctx.arc(px, py, p.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Pulsing shockwave ring on tick
+    if (pulse > 0.02) {
+      const ringR = baseR * (0.28 + (1 - pulse) * 0.62);
+      ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, ${pulse * 0.55})`;
+      ctx.lineWidth = 1.6 + pulse * 1.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Core glowing orb
+    const orbR = baseR * (0.29 + breath + pulse * 0.09);
+    const orb = ctx.createRadialGradient(cx - orbR * 0.14, cy - orbR * 0.14, orbR * 0.08, cx, cy, orbR);
+    orb.addColorStop(0, 'rgba(255, 253, 240, 0.98)');
+    orb.addColorStop(0.35, `rgba(${cr}, ${cg}, ${cb}, 0.92)`);
+    orb.addColorStop(0.72, `rgba(${gr}, ${gg}, ${gb}, 0.55)`);
+    orb.addColorStop(1, `rgba(${gr}, ${gg}, ${gb}, 0)`);
+    ctx.fillStyle = orb;
+    ctx.beginPath();
+    ctx.arc(cx, cy, orbR, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  /* =========================================================
+     MODALS: OFFLINE SUMMARY, BACKUP, RESET
+  ========================================================= */
+  const modalOffline = document.getElementById('modalOffline');
+  const offlineDuration = document.getElementById('offlineDuration');
+  const offlineBreakdown = document.getElementById('offlineBreakdown');
+  const offlineLongNote = document.getElementById('offlineLongNote');
+
+  function showOfflineModal({ awayMs, gainedTotal, gainedByFrame, crystallized, over30Days }) {
+    offlineDuration.textContent = `Bạn đã rời đi ${fmtDuration(awayMs)}. Các khung vẫn âm thầm hấp thụ:`;
+
+    let html = '';
+    for (let i = 0; i < 3; i++) {
+      if (gainedByFrame[i] > 0) {
+        html += `<div class="offline-row">
+          <span>${FRAMES[i].name}</span>
+          <span>+${fmtInt(gainedByFrame[i])} NL</span>
+        </div>`;
+      }
+    }
+    html += `<div class="offline-row total">
+      <span>Tổng năng lượng hấp thụ</span>
+      <span>+${fmtInt(gainedTotal)} NL</span>
+    </div>`;
+    offlineBreakdown.innerHTML = html;
+
+    if (over30Days) {
+      offlineLongNote.style.display = 'block';
+      offlineLongNote.textContent = 'Lưu ý: Thời gian vắng mặt vượt quá 30 ngày. Toàn bộ năng lượng vẫn đã được cộng đủ — hãy kiểm tra lại giờ hệ thống nếu đây là sai lệch đồng hồ máy.';
+    } else {
+      offlineLongNote.style.display = 'none';
+    }
+
+    modalOffline.classList.add('open');
+  }
+
+  document.getElementById('btnCloseOffline').addEventListener('click', () => {
+    modalOffline.classList.remove('open');
+  });
+
+  modalOffline.addEventListener('click', e => {
+    if (e.target === modalOffline) modalOffline.classList.remove('open');
+  });
+
+  /* =========================================================
+     HIDDEN DEBUG PANEL (5 QUICK CLICKS ON TITLE)
+  ========================================================= */
+  const debugPanel = document.getElementById('debugPanel');
+  const debugInfo = document.getElementById('debugInfo');
+  const titleEl = document.getElementById('gameTitle');
+  let titleClicks = [];
+
+  titleEl.addEventListener('click', () => {
+    const now = Date.now();
+    titleClicks = titleClicks.filter(ts => now - ts <= 2000);
+    titleClicks.push(now);
+    if (titleClicks.length >= 5) {
+      titleClicks = [];
+      debugPanel.classList.toggle('open');
+      updateUI();
+    }
+  });
+
+  document.getElementById('btnCloseDebug').addEventListener('click', () => {
+    debugPanel.classList.remove('open');
+  });
+
+  document.getElementById('dbgOff10h').addEventListener('click', () => {
+    const shift = 10 * 3600 * 1000;
+    state.lastTickTs -= shift;
+    state.lastSeenTs -= shift;
+    saveState();
+    processTimeAdvance({ allowOfflineModal: true });
+  });
+
+  document.getElementById('dbgOff3d').addEventListener('click', () => {
+    const shift = 3 * 24 * 3600 * 1000;
+    state.lastTickTs -= shift;
+    state.lastSeenTs -= shift;
+    saveState();
+    processTimeAdvance({ allowOfflineModal: true });
+  });
+
+  document.getElementById('dbgFill99').addEventListener('click', () => {
+    const target = 9900;
+    const active = [0, 1, 2].filter(i => state.awakened[i]);
+    const ebf = [0, 0, 0];
+    const base = Math.floor(target / active.length);
+    let rem = target - base * active.length;
+    active.forEach(i => {
+      ebf[i] = base + (rem > 0 ? 1 : 0);
+      if (rem > 0) rem--;
+    });
+    state.energy = target;
+    state.energyByFrame = ebf;
+    saveState();
+    updateUI();
+  });
+
+  /* =========================================================
+     LIFECYCLE, VISIBILITY & MAIN ANIMATION LOOP
+  ========================================================= */
+  function markSeenAndSave() {
+    const now = Date.now();
+    if (now >= state.lastSeenTs) {
+      state.lastSeenTs = now;
+    }
+    saveState();
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      markSeenAndSave();
+    } else {
+      processTimeAdvance({ allowOfflineModal: true });
+    }
+  });
+
+  window.addEventListener('pagehide', markSeenAndSave);
+  window.addEventListener('beforeunload', markSeenAndSave);
+
+  function handleResize() {
+    resizeCoreCanvases();
+    updateUI();
+  }
+  window.addEventListener('resize', handleResize);
+
+  // Initial offline catchup on load
+  processTimeAdvance({ allowOfflineModal: true });
+  handleResize();
+
+  // Periodic real-time tick check & countdown update (every 250ms)
+  setInterval(() => {
+    if (!document.hidden) {
+      processTimeAdvance({ allowOfflineModal: false });
+    }
+  }, 250);
+
+  // Smooth 60fps canvas animation loop
+  let lastAnimTs = performance.now();
+  function animate(nowPerf) {
+    const dt = Math.min(0.1, (nowPerf - lastAnimTs) / 1000);
+    lastAnimTs = nowPerf;
+    const timeSec = nowPerf / 1000;
+
+    if (!document.hidden) {
+      resizeCoreCanvases();
+      for (let i = 0; i < 3; i++) {
+        renderCore(coreEngines[i], dt, timeSec);
+      }
+    }
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
